@@ -113,8 +113,10 @@ ApplyTrack/
 │   ├── .env.example
 │   ├── app.js
 │   ├── package.json
+│   ├── seed.js
 │   └── server.js
 ├── .gitignore
+├── CODE0_USAGE.md
 └── README.md
 ```
 
@@ -193,6 +195,34 @@ npm run build   # Build production bundle into client/dist/
 
 ---
 
+## Demo Account & Sample Data
+
+To explore the application immediately without creating entries from scratch, seed the database with sample data:
+
+```bash
+cd server
+npm run seed
+```
+
+This creates (or resets) a demo account and **8 sample job applications** spanning all 5 statuses (`Applied`, `Shortlisted`, `Interview`, `Selected`, `Rejected`):
+
+- **Email**: `demo@applytrack.com`
+- **Password**: `Demo@1234`
+
+*Running `npm run seed` only refreshes the `demo@applytrack.com` user and leaves any other registered users untouched.*
+
+---
+
+## Application Architecture
+
+ApplyTrack follows a decoupled client–server MVC-inspired architecture:
+
+- **Frontend (`client/`)**: React + Vite SPA using React Router DOM for public/protected routes, `AuthContext` for session state, reusable UI components (`Modal`, `ApplicationForm`, `StatusBadge`), and Axios (`withCredentials: true`) for API calls.
+- **Backend (`server/`)**: Modular Express v5 REST API separated into `routes/`, `controllers/`, `middleware/` (`protect`, `notFoundMiddleware`, `errorMiddleware`), `models/` (`User`, `Application`), and `utils/`.
+- **Database (MongoDB)**: Two Mongoose collections (`users` and `applications`) linked via `Application.user`, using MongoDB aggregation for live dashboard metrics.
+
+---
+
 ## API Endpoint Overview
 
 ### Health Check
@@ -230,6 +260,19 @@ npm run build   # Build production bundle into client/dist/
 2. **HTTP-Only JWT Cookie**: On registration or login, the server signs a 7-day JWT (`{ userId }`) using `JWT_SECRET` and stores it in an `httpOnly` cookie (`token`). In production (`NODE_ENV=production`), `secure: true` and `sameSite: "none"` are enabled.
 3. **CORS & Axios**: Express enables `cors({ origin: process.env.CLIENT_URL, credentials: true })`, and Axios configures `withCredentials: true` so the browser automatically attaches the cookie on API calls.
 4. **Route Protection & Data Isolation**: Protected endpoints pass through `protect` (`authMiddleware.js`), which verifies the cookie JWT and attaches `req.user`. Application queries filter by both `_id` and `user: req.user._id`.
+
+---
+
+## AI Development Experience (Frigga Code0)
+
+The **Code0 VS Code Extension** was used selectively to speed up development while independently verifying every piece of code and API behavior:
+
+1. **ESM Startup & CORS Debugging**: Diagnosed ES module `import` hoisting in `server.js` before `dotenv.config()` and verified `GET /api/health` CORS headers.
+2. **JWT HTTP-Only Cookie Auth**: Structured `User` password hashing, cookie options helper, and `protect` middleware; tested all auth and error status codes (`201`, `200`, `400`, `401`, `409`).
+3. **Scoped CRUD & Dashboard Aggregation**: Designed `{ _id, user: req.user._id }` ownership isolation, search/filter/sort queries, and MongoDB aggregation; verified with multi-user isolation tests.
+4. **React Auth Context & Reusable Modal Form**: Built `AuthContext`, `ApplicationForm`, and submission cleanup (`npm run lint`, `npm run build`, untracking `node_modules`).
+
+See [CODE0_USAGE.md](./CODE0_USAGE.md) for full details.
 
 ---
 
