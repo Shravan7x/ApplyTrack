@@ -4,7 +4,9 @@ import api, { getErrorMessage } from "../services/api";
 import { formatDate } from "../utils/formatDate";
 import Button from "../components/common/Button";
 import Loader from "../components/common/Loader";
+import Modal from "../components/common/Modal";
 import StatusBadge from "../components/applications/StatusBadge";
+import ApplicationForm from "../components/applications/ApplicationForm";
 
 const STATUS_OPTIONS = [
     { value: "All", label: "All Statuses" },
@@ -28,7 +30,19 @@ const Applications = () => {
     const [sortOrder, setSortOrder] = useState("newest");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
     const [reloadCount, setReloadCount] = useState(0);
+
+    // Add / Edit modal state
+    const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+    const [editingApplication, setEditingApplication] = useState(null);
+    const [formSubmitting, setFormSubmitting] = useState(false);
+    const [formError, setFormError] = useState("");
+
+    // Delete confirmation modal state
+    const [deletingApplication, setDeletingApplication] = useState(null);
+    const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
     // Debounce search input to avoid excessive backend requests while typing
     useEffect(() => {
@@ -89,6 +103,93 @@ const Applications = () => {
         setLoading(true);
     };
 
+    const openAddModal = () => {
+        setEditingApplication(null);
+        setFormError("");
+        setSuccessMessage("");
+        setIsFormModalOpen(true);
+    };
+
+    const openEditModal = (application) => {
+        setEditingApplication(application);
+        setFormError("");
+        setSuccessMessage("");
+        setIsFormModalOpen(true);
+    };
+
+    const closeFormModal = () => {
+        if (formSubmitting) {
+            return;
+        }
+        setIsFormModalOpen(false);
+        setEditingApplication(null);
+        setFormError("");
+    };
+
+    const handleFormSubmit = async (payload) => {
+        if (formSubmitting) {
+            return;
+        }
+
+        setFormSubmitting(true);
+        setFormError("");
+
+        try {
+            if (editingApplication) {
+                await api.put(`/applications/${editingApplication._id}`, payload);
+                setSuccessMessage("Application updated successfully.");
+            } else {
+                await api.post("/applications", payload);
+                setSuccessMessage("Application added successfully.");
+            }
+
+            setIsFormModalOpen(false);
+            setEditingApplication(null);
+            setLoading(true);
+            setReloadCount((prev) => prev + 1);
+        } catch (err) {
+            setFormError(getErrorMessage(err, "Unable to save application."));
+        } finally {
+            setFormSubmitting(false);
+        }
+    };
+
+    const openDeleteModal = (application) => {
+        setDeletingApplication(application);
+        setDeleteError("");
+        setSuccessMessage("");
+    };
+
+    const closeDeleteModal = () => {
+        if (deleteSubmitting) {
+            return;
+        }
+        setDeletingApplication(null);
+        setDeleteError("");
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!deletingApplication || deleteSubmitting) {
+            return;
+        }
+
+        setDeleteSubmitting(true);
+        setDeleteError("");
+
+        try {
+            await api.delete(`/applications/${deletingApplication._id}`);
+            setApplications((prev) =>
+                prev.filter((item) => item._id !== deletingApplication._id)
+            );
+            setSuccessMessage("Application deleted successfully.");
+            setDeletingApplication(null);
+        } catch (err) {
+            setDeleteError(getErrorMessage(err, "Unable to delete application."));
+        } finally {
+            setDeleteSubmitting(false);
+        }
+    };
+
     const hasActiveFilters = Boolean(searchInput.trim()) || statusFilter !== "All";
 
     return (
@@ -101,11 +202,36 @@ const Applications = () => {
                     </p>
                 </div>
 
-                <Button type="button" onClick={() => {}}>
+                <Button type="button" onClick={openAddModal}>
                     <Plus size={18} />
                     <span>Add Application</span>
                 </Button>
             </div>
+
+            {successMessage && (
+                <div
+                    className="alert alert-success"
+                    role="status"
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "12px",
+                        marginBottom: 0
+                    }}
+                >
+                    <span>{successMessage}</span>
+                    <button
+                        type="button"
+                        className="search-clear-btn"
+                        style={{ position: "static" }}
+                        onClick={() => setSuccessMessage("")}
+                        aria-label="Dismiss message"
+                    >
+                        <X size={16} />
+                    </button>
+                </div>
+            )}
 
             <div className="filters-bar" role="search" aria-label="Filter applications">
                 <div className="search-input-box">
@@ -203,11 +329,16 @@ const Applications = () => {
                         <p className="empty-state-text">
                             {hasActiveFilters
                                 ? "Try adjusting your search term or status filter."
-                                : "You haven't added any job applications yet."}
+                                : "Start tracking your job search by adding your first application."}
                         </p>
-                        {hasActiveFilters && (
+                        {hasActiveFilters ? (
                             <Button variant="secondary" onClick={handleClearFilters}>
                                 Clear Filters
+                            </Button>
+                        ) : (
+                            <Button onClick={openAddModal}>
+                                <Plus size={18} />
+                                <span>Add Application</span>
                             </Button>
                         )}
                     </div>
@@ -239,7 +370,7 @@ const Applications = () => {
                                                 <button
                                                     type="button"
                                                     className="icon-btn"
-                                                    onClick={() => {}}
+                                                    onClick={() => openEditModal(app)}
                                                     aria-label={`Edit ${app.company} application`}
                                                     title="Edit application"
                                                 >
@@ -248,7 +379,7 @@ const Applications = () => {
                                                 <button
                                                     type="button"
                                                     className="icon-btn icon-btn-danger"
-                                                    onClick={() => {}}
+                                                    onClick={() => openDeleteModal(app)}
                                                     aria-label={`Delete ${app.company} application`}
                                                     title="Delete application"
                                                 >
@@ -263,6 +394,58 @@ const Applications = () => {
                     </div>
                 )}
             </section>
+
+            <Modal
+                isOpen={isFormModalOpen}
+                onClose={closeFormModal}
+                title={editingApplication ? "Edit Application" : "Add Application"}
+            >
+                <ApplicationForm
+                    key={editingApplication ? editingApplication._id : "new-application"}
+                    initialData={editingApplication}
+                    onSubmit={handleFormSubmit}
+                    onCancel={closeFormModal}
+                    submitting={formSubmitting}
+                    apiError={formError}
+                />
+            </Modal>
+
+            <Modal
+                isOpen={Boolean(deletingApplication)}
+                onClose={closeDeleteModal}
+                title="Delete Application"
+            >
+                {deleteError && (
+                    <div className="alert alert-error" role="alert">
+                        {deleteError}
+                    </div>
+                )}
+
+                <p className="confirm-text">
+                    Are you sure you want to delete your application for{" "}
+                    <strong>{deletingApplication?.position}</strong> at{" "}
+                    <strong>{deletingApplication?.company}</strong>? This action cannot be undone.
+                </p>
+
+                <div className="modal-actions">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={closeDeleteModal}
+                        disabled={deleteSubmitting}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="danger"
+                        loading={deleteSubmitting}
+                        onClick={handleConfirmDelete}
+                    >
+                        {deleteSubmitting ? "Deleting..." : "Delete"}
+                    </Button>
+                </div>
+            </Modal>
         </div>
     );
 };
