@@ -42,11 +42,13 @@ When applying to multiple roles across different companies, tracking application
 
 ## Screenshots
 
-> Add screenshots of the running application before final submission.
+> Screenshots are ready to be attached once captured from the running app (`http://localhost:5173`). Save them under `docs/screenshots/` and embed them here:
 
-- **Login & Register Pages**: `<!-- Add screenshot: docs/screenshots/auth.png -->`
-- **Dashboard Overview**: `<!-- Add screenshot: docs/screenshots/dashboard.png -->`
-- **Applications Management & Modal Form**: `<!-- Add screenshot: docs/screenshots/applications.png -->`
+| View | Planned Image Path | Description |
+|---|---|---|
+| Login & Register | `docs/screenshots/auth.png` | Authentication forms with validation |
+| Dashboard | `docs/screenshots/dashboard.png` | 6 status stat cards and 5 recent applications |
+| Applications & Modal | `docs/screenshots/applications.png` | Search/filter table and Add/Edit modal |
 
 ---
 

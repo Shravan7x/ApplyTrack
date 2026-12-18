@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import User from "./models/User.js";
@@ -10,7 +11,7 @@ const DEMO_USER = {
     password: "Demo@1234"
 };
 
-const SAMPLE_APPLICATIONS = [
+export const SAMPLE_APPLICATIONS = [
     {
         company: "Frigga Cloud",
         position: "Software Developer Intern",
@@ -101,6 +102,15 @@ const SAMPLE_APPLICATIONS = [
     }
 ];
 
+export const seedSampleApplications = async (userId) => {
+    const applicationsWithUser = SAMPLE_APPLICATIONS.map((app) => ({
+        ...app,
+        user: userId
+    }));
+
+    return Application.insertMany(applicationsWithUser);
+};
+
 const seedDatabase = async () => {
     try {
         await connectDB();
@@ -113,16 +123,10 @@ const seedDatabase = async () => {
         }
 
         const createdUser = await User.create(DEMO_USER);
-
-        const applicationsWithUser = SAMPLE_APPLICATIONS.map((app) => ({
-            ...app,
-            user: createdUser._id
-        }));
-
-        await Application.insertMany(applicationsWithUser);
+        const inserted = await seedSampleApplications(createdUser._id);
 
         console.log(`Seeded demo user: ${DEMO_USER.email} (password: ${DEMO_USER.password})`);
-        console.log(`Seeded ${applicationsWithUser.length} sample applications.`);
+        console.log(`Seeded ${inserted.length} sample applications.`);
     } catch (error) {
         console.error("Database seed failed:", error.message);
         process.exitCode = 1;
@@ -131,4 +135,6 @@ const seedDatabase = async () => {
     }
 };
 
-seedDatabase();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    seedDatabase();
+}

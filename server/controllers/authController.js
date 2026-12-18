@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import generateToken, { getCookieOptions } from "../utils/generateToken.js";
+import { seedSampleApplications } from "../seed.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -47,6 +48,9 @@ export const registerUser = async (req, res, next) => {
             email: normalizedEmail,
             password
         });
+
+        // Pre-populate starter sample applications for every new user
+        await seedSampleApplications(user._id);
 
         generateToken(res, user._id);
 
