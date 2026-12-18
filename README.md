@@ -46,7 +46,7 @@ When applying to multiple roles across different companies, tracking application
 ![Login and Register Pages](https://github.com/user-attachments/assets/f3f57a6a-b58e-40f7-b4e0-fb96ca728d42)
 
 ### Dashboard Overview
-![Dashboard Overview]("https://github.com/user-attachments/assets/b8ad50a3-baee-4cd2-9bb2-c5ac8b506bd9)
+![Dashboard Overview](https://github.com/user-attachments/assets/b8ad50a3-baee-4cd2-9bb2-c5ac8b506bd9)
 
 ### Applications Management & Modal Form
 ![Applications Management and Modal Form](https://github.com/user-attachments/assets/369ae1f4-e10d-49a0-8982-2eb3f29c4caa)
