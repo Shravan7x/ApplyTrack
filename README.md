@@ -42,13 +42,14 @@ When applying to multiple roles across different companies, tracking application
 
 ## Screenshots
 
-> Screenshots are ready to be attached once captured from the running app (`http://localhost:5173`). Save them under `docs/screenshots/` and embed them here:
+### Login & Register Pages
+![Login and Register Pages](https://github.com/user-attachments/assets/f3f57a6a-b58e-40f7-b4e0-fb96ca728d42)
 
-| View | Planned Image Path | Description |
-|---|---|---|
-| Login & Register | `docs/screenshots/auth.png` | Authentication forms with validation |
-| Dashboard | `docs/screenshots/dashboard.png` | 6 status stat cards and 5 recent applications |
-| Applications & Modal | `docs/screenshots/applications.png` | Search/filter table and Add/Edit modal |
+### Dashboard Overview
+![Dashboard Overview](https://github.com/user-attachments/assets/872a68ee-744f-4a51-bd61-8817430fd95b)
+
+### Applications Management & Modal Form
+![Applications Management and Modal Form](https://github.com/user-attachments/assets/439bfd2d-d901-4f64-9fd7-9a018309dc46)
 
 ---
 
