@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -43,6 +44,9 @@ app.get("/api/health", (req, res) => {
         message: "ApplyTrack API is running"
     });
 });
+
+// API routes
+app.use("/api/auth", authRoutes);
 
 // Handle unknown routes and centralized errors
 app.use(notFoundMiddleware);
