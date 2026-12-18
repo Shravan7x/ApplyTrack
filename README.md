@@ -44,9 +44,12 @@ When applying to multiple roles across different companies, tracking application
 
 > Add screenshots of the running application before final submission.
 
-- **Login & Register Pages**: `<!-- Add screenshot: docs/screenshots/auth.png -->`
-- **Dashboard Overview**: `<!-- Add screenshot: docs/screenshots/dashboard.png -->`
-- **Applications Management & Modal Form**: `<!-- Add screenshot: docs/screenshots/applications.png -->`
+- **Login & Register Pages**: `<img width="1917" height="842" alt="image" src="https://github.com/user-attachments/assets/f3f57a6a-b58e-40f7-b4e0-fb96ca728d42" />
+`
+- **Dashboard Overview**: `<img width="1917" height="841" alt="image" src="https://github.com/user-attachments/assets/872a68ee-744f-4a51-bd61-8817430fd95b" />
+`
+- **Applications Management & Modal Form**: `<img width="1917" height="840" alt="image" src="https://github.com/user-attachments/assets/439bfd2d-d901-4f64-9fd7-9a018309dc46" />
+`
 
 ---
 
