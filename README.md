@@ -267,6 +267,20 @@ ApplyTrack follows a decoupled client–server MVC-inspired architecture:
 
 ---
 
+## Testing & Known Limitations
+
+### Verified Checks
+- **Backend API & MongoDB Integration**: Verified `GET /api/health` (`200`), registration validation (`400` / `409`), login/logout HTTP-only cookie lifecycle (`200` / `401`), protected `/api/auth/me` access, full application CRUD, combined `?search=&status=&sort=` queries, multi-user data isolation (`404` on cross-user access), and live `/api/dashboard/stats` aggregation updates.
+- **Frontend Lint & Build**: Verified `npm run lint` (`oxlint src`, `0` errors) and `npm run build` (`vite build` production bundle).
+- **Manual UI Verification**: Verified login/registration, dashboard stats, search/filter/sort, and add/edit/delete flows in the browser (captured in the screenshots above).
+
+### Known Limitations
+- **No Pagination**: `GET /api/applications` currently returns all matching records for the user at once; very large lists would benefit from server-side pagination.
+- **No Automated Frontend Test Suite**: Verification relies on `oxlint`, `vite build`, backend API integration tests, and manual browser testing rather than Vitest/Playwright E2E tests.
+- **Basic Rate Limiting & Cookie Scope**: API rate limiting (`100` requests / 15 min on `/api`) is in-memory per instance, and cross-origin production deployments require HTTPS for `SameSite=None; Secure` cookies.
+
+---
+
 ## AI Development Experience (Frigga Code0)
 
 The **Code0 VS Code Extension** was used selectively to speed up development while independently verifying every piece of code and API behavior:
